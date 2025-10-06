@@ -1,0 +1,91 @@
+@page "/students"
+
+
+<h3>Classmates2</h3>
+<button class="btn btn-primary" @onclick="AddStudent">Click me</button>
+
+<input @bind="newStudent.Name" placeholder="Name" />
+<input @bind="newStudent.Grade" placeholder="Grade" style="width: 60px;" />
+
+
+<div class="mb-3">
+    <button class="btn btn-secondary me-2" @onclick="SortByName">Sort by Name</button>
+    <button class="btn btn-secondary" @onclick="SortByGrade">Sort by Grade</button>
+</div>
+
+
+
+<ul>
+    @foreach (var student in Classmates)
+    {
+        <li>
+            @student.Name (@student.Grade grade in class)
+            <button @onclick="() => RemoveStudent(student)" style="margin-left: 10px;">Remove</button>
+        </li>
+    }
+</ul>
+
+@code {
+    public class Student
+    {
+        public string Name { get; set; }
+        public string Grade { get; set; }
+    }
+
+    private List<Student> Classmates = new()
+    {
+        new Student { Name = "Roko", Grade = "A" },
+        new Student { Name = "Awash", Grade = "C" }
+    };
+
+    private Student newStudent = new();
+
+    private void AddStudent()
+    {
+        if (!string.IsNullOrWhiteSpace(newStudent.Name) &&
+            !string.IsNullOrWhiteSpace(newStudent.Grade))
+        {
+            Classmates.Add(new Student
+            {
+                Name = newStudent.Name,
+                Grade = newStudent.Grade
+            });
+
+            newStudent = new Student();
+            
+            StateHasChanged();
+        }
+        
+    }
+
+    private void RemoveStudent(Student student)
+    {
+        System.Diagnostics.Debug.WriteLine("Inside Remove student");
+        Classmates.Remove(student);
+
+    }
+
+private bool sortByNameAsc = true;
+private bool sortByGradeAsc = true;
+
+private void SortByName()
+{
+    if (sortByNameAsc)
+        Classmates = Classmates.OrderBy(s => s.Name).ToList();
+    else
+        Classmates = Classmates.OrderByDescending(s => s.Name).ToList();
+
+    sortByNameAsc = !sortByNameAsc;
+}
+
+private void SortByGrade()
+{
+    if (sortByGradeAsc)
+        Classmates = Classmates.OrderBy(x => x.Grade).ToList();
+    else
+        Classmates = Classmates.OrderByDescending(x => x.Grade).ToList();
+
+    sortByGradeAsc = !sortByGradeAsc;
+}
+
+}
